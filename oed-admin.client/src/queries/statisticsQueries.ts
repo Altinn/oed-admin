@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, type InfiniteData } from "@tanstack/react-query";
 import { fetchWithMsal } from "../utils/msalUtils";
 import { rangeParams, type DayRange } from "../components/statistics/statsFormat";
-import type { ResponseBody } from "../types/IEstate";
+import type { Estate, ResponseBody } from "../types/IEstate";
 
 // Statistics are aggregates over the whole estate table; a few minutes of staleness is fine and
 // keeps hidden-but-mounted tabs from refetching on every window focus.
@@ -274,6 +274,33 @@ export const OPEN_DECLARATION_PAGE_SIZE = 8;
 export const openDeclarationEstateKeys = {
   all: ["openDeclarationEstates"] as const,
   list: (to: string | undefined) => [...openDeclarationEstateKeys.all, to ?? "now"] as const,
+};
+
+// The export reads every page. Each page is one audit record holding all its estate ids, and an
+// Azure Table property holds at most 64 KiB, so a single request for every estate would fail.
+const OPEN_DECLARATION_EXPORT_PAGE_SIZE = 250;
+
+// Every estate open at `to`. `to` is required: with "now" left to the server, each page would be
+// read at a later moment and an estate could move between pages.
+export const fetchAllOpenDeclarationEstates = async (to: string): Promise<Estate[]> => {
+  const estates: Estate[] = [];
+  for (let page = 1; ; page++) {
+    const response = await fetchWithMsal(
+      `/api/estate/opendeclarations?pageSize=${OPEN_DECLARATION_EXPORT_PAGE_SIZE}&page=${page}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ to }),
+      },
+    );
+    if (!response.ok) {
+      throw new Error("Kunne ikke hente dødsbo med åpen skifteerklæring");
+    }
+    const body: ResponseBody = await response.json();
+    estates.push(...body.estates);
+    // A short page is the last one.
+    if (body.estates.length < OPEN_DECLARATION_EXPORT_PAGE_SIZE) return estates;
+  }
 };
 
 export const useOpenDeclarationEstatesQuery = (to: string | undefined) => {

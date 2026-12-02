@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Button, Heading, Paragraph, Skeleton, Table, ToggleGroup, ValidationMessage } from "@digdir/designsystemet-react";
 import {
+  fetchAllOpenDeclarationEstates,
   useEstateBacklogQuery,
   type BacklogRange,
   type BacklogResolution,
@@ -11,6 +12,8 @@ import { trendColor, trendKind } from "../charts/chartUtils";
 import { ChartPanel, DateRangePicker } from "../statistics/panels";
 import { addDays, todayUtc, type DayRange } from "../statistics/statsFormat";
 import OpenEstates from "./OpenEstates";
+import { buildOpenEstatesCsv, openEstatesFileName, osloDate } from "./exportOpenEstates";
+import { downloadCsv } from "../estateCount/exportCsv";
 
 const MONTH_FORMAT = new Intl.DateTimeFormat("nb-NO", { month: "short", year: "2-digit", timeZone: "UTC" });
 
@@ -97,6 +100,38 @@ function Headline({ points, resolution, label }: { points: EstateBacklogPoint[];
       {label}: <strong>{last.toLocaleString("nb-NO")}</strong>
       {change}
     </Paragraph>
+  );
+}
+
+// Downloads the estates open at the end of `periodEnd` (a yyyy-mm-dd UTC day), or now when it is
+// undefined. Every page read is an audited lookup, as with "Vis bo".
+function ExportButton({ periodEnd }: { periodEnd?: string }) {
+  const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const exportEstates = async () => {
+    setExporting(true);
+    setError(undefined);
+    try {
+      // "Now" is fixed once, so every page is read at the same moment.
+      const now = new Date().toISOString();
+      const to = periodEnd ? `${addDays(periodEnd, 1)}T00:00:00Z` : now;
+      const estates = await fetchAllOpenDeclarationEstates(to);
+      downloadCsv(openEstatesFileName(periodEnd ?? osloDate(now)), buildOpenEstatesCsv(estates));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  return (
+    <>
+      <Button variant="secondary" onClick={exportEstates} disabled={exporting}>
+        {exporting ? "Eksporterer..." : "Eksporter bo"}
+      </Button>
+      {error && <ValidationMessage>Eksporten feilet: {error}</ValidationMessage>}
+    </>
   );
 }
 
@@ -201,13 +236,15 @@ export default function EstateBacklog() {
       {range === "custom" && <DateRangePicker value={custom} onChange={setCustom} />}
       {content}
       {/* Follows the headline: open at the end of a custom period that ends before today, else open now. */}
-      {showEstates ? (
-        <OpenEstates to={showsPeriodEnd ? `${addDays(custom.to, 1)}T00:00:00Z` : undefined} />
-      ) : (
-        <Button variant="secondary" onClick={() => setShowEstates(true)} style={{ marginTop: "var(--ds-size-6)" }}>
-          Vis åpne bo
-        </Button>
-      )}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--ds-size-4)", marginTop: "var(--ds-size-6)" }}>
+        {!showEstates && (
+          <Button variant="secondary" onClick={() => setShowEstates(true)}>
+            Vis bo
+          </Button>
+        )}
+        <ExportButton periodEnd={showsPeriodEnd ? custom.to : undefined} />
+      </div>
+      {showEstates && <OpenEstates to={showsPeriodEnd ? `${addDays(custom.to, 1)}T00:00:00Z` : undefined} />}
     </>
   );
 }

@@ -15,6 +15,9 @@ const field = (value: string) => {
 
 const row = (values: string[]) => values.map(field).join(separator);
 
+// A whole file from a header row and data rows, in the same Excel-friendly form as buildCsv.
+export const toCsv = (rows: string[][]) => bom + rows.map(row).join("\r\n") + "\r\n";
+
 // "2026-10-28T13:14:15Z" -> "2026-10-28T1314", in the browser's time zone.
 const fileTimestamp = (iso: string | null) => {
   const date = iso ? new Date(iso) : new Date();
