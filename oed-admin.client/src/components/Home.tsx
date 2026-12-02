@@ -85,16 +85,16 @@ function TaskQueue() {
 }
 
 function Statistics() {
-  const tabs = useLazyTabs("completion");
+  const tabs = useLazyTabs("backlog");
 
   return (
     <Tabs value={tabs.value} onChange={tabs.onChange}>
       <Tabs.List style={{ marginBottom: "var(--ds-size-4)" }}>
-        <Tabs.Tab value="completion">
-          <CheckmarkCircleIcon /> Fullført
-        </Tabs.Tab>
         <Tabs.Tab value="backlog">
           <HourglassIcon /> Åpne skifteerklæringer
+        </Tabs.Tab>
+        <Tabs.Tab value="completion">
+          <CheckmarkCircleIcon /> Fullført
         </Tabs.Tab>
         <Tabs.Tab value="created">
           <PlusCircleIcon /> Opprettede dødsbo
@@ -109,11 +109,11 @@ function Statistics() {
           <PieChartIcon /> Utfall
         </Tabs.Tab>
       </Tabs.List>
-      <Tabs.Panel value="completion">
-        {tabs.isVisited("completion") && <EstateCompletion />}
-      </Tabs.Panel>
       <Tabs.Panel value="backlog">
         {tabs.isVisited("backlog") && <EstateBacklog />}
+      </Tabs.Panel>
+      <Tabs.Panel value="completion">
+        {tabs.isVisited("completion") && <EstateCompletion />}
       </Tabs.Panel>
       <Tabs.Panel value="created">
         {tabs.isVisited("created") && <EstateCreated />}
