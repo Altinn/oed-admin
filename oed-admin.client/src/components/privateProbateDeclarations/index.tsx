@@ -102,10 +102,7 @@ export default function PrivateProbateDeclarations() {
         Privat skifte via DD
       </Heading>
       <Paragraph data-size="sm" style={{ marginBottom: "var(--ds-size-3)" }}>
-        Andelen bo opprettet i perioden med resultat PRIVAT_SKIFTE* der minst én arving har sendt inn
-        skifteerklæringen via dd-private-probate. Skifteerklæringer fra V1 er ikke med. Innsendingen ligger i OED_M,
-        som bare kan leses for bo som har den i databasen; for de andre vet vi ikke om en arving har sendt inn. Andelen
-        av alle bo er derfor et minimum, og andelen av bo med OED_M i databasen gjelder bare dem.
+        Andelen bo opprettet i perioden med resultat PRIVAT_SKIFTE* der minst én arving har sendt inn skifteerklæring.
       </Paragraph>
       <DateRangePicker value={range} onChange={setRange} />
       <div style={{ opacity: isPlaceholderData ? 0.5 : 1, transition: "opacity 150ms" }} aria-busy={isPlaceholderData}>
