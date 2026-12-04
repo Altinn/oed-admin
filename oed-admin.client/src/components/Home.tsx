@@ -16,6 +16,7 @@ import {
   TimerIcon,
   CalendarIcon,
   PieChartIcon,
+  PersonGroupIcon,
 } from "@navikt/aksel-icons";
 import Tasks from "./tasks";
 import EstateSearch from "./estateSearch";
@@ -30,6 +31,7 @@ import EstateCreated from "./estateCreated";
 import EstateLeadTimes from "./estateLeadTimes";
 import ProbateDeadlines from "./probateDeadlines";
 import EstateOutcomes from "./estateOutcomes";
+import PrivateProbateDeclarations from "./privateProbateDeclarations";
 import { useLazyTabs } from "../utils/useLazyTabs";
 
 function TaskQueue() {
@@ -108,6 +110,9 @@ function Statistics() {
         <Tabs.Tab value="outcomes">
           <PieChartIcon /> Utfall
         </Tabs.Tab>
+        <Tabs.Tab value="privateprobate">
+          <PersonGroupIcon /> Privat skifte via DD
+        </Tabs.Tab>
       </Tabs.List>
       <Tabs.Panel value="backlog">
         {tabs.isVisited("backlog") && <EstateBacklog />}
@@ -126,6 +131,9 @@ function Statistics() {
       </Tabs.Panel>
       <Tabs.Panel value="outcomes">
         {tabs.isVisited("outcomes") && <EstateOutcomes />}
+      </Tabs.Panel>
+      <Tabs.Panel value="privateprobate">
+        {tabs.isVisited("privateprobate") && <PrivateProbateDeclarations />}
       </Tabs.Panel>
     </Tabs>
   );

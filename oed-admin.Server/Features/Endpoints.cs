@@ -69,6 +69,12 @@ public static class Endpoints
         app.MapGet("/api/statistics/estateoutcomes", Statistics.GetEstateOutcomes.Endpoint.Get)
             .RequireAuthorization(AuthorizationPolicies.RequireAdminRole);
 
+        // Share of private probates where an heir submitted through dd-private-probate. Counts only - no estate
+        // ids, no personal data - so the audit middleware has nothing to extract, which is correct here rather
+        // than an oversight.
+        app.MapGet("/api/statistics/privateprobatedeclarations", Statistics.GetPrivateProbateDeclarations.Endpoint.Get)
+            .RequireAuthorization(AuthorizationPolicies.RequireAdminRole);
+
         // Aggregated QA dashboard data (read from the oedqa "reports" blob container), rendered
         // natively by the React client. Requires sign-in: the data includes SonarQube security
         // hotspots with file and line, and App Service authentication no longer gates the app.

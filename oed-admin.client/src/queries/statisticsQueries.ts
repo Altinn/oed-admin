@@ -266,6 +266,38 @@ export const useEstateOutcomesQuery = (range: DayRange) =>
     staleTime: STATISTICS_STALE_TIME,
   });
 
+// Mirrors GET /api/statistics/privateprobatedeclarations. Estates with a PRIVAT_SKIFTE* result,
+// those of them with an estate_model row, and those where an heir submitted through
+// dd-private-probate. Per UTC month created, oldest first.
+export interface PrivateProbateCounts {
+  estates: number;
+  withModel: number;
+  submitted: number;
+}
+
+export interface PrivateProbateMonth extends PrivateProbateCounts {
+  month: string; // yyyy-MM, UTC
+}
+
+export interface PrivateProbateDeclarationsResponse {
+  total: PrivateProbateCounts;
+  months: PrivateProbateMonth[];
+}
+
+export const privateProbateDeclarationsKeys = {
+  all: ["privateProbateDeclarations"] as const,
+  list: (range: DayRange) => [...privateProbateDeclarationsKeys.all, range.from, range.to] as const,
+};
+
+export const usePrivateProbateDeclarationsQuery = (range: DayRange) =>
+  useQuery<PrivateProbateDeclarationsResponse>({
+    queryKey: privateProbateDeclarationsKeys.list(range),
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      fetchStatistics("privateprobatedeclarations", "Kunne ikke hente skifteerklæringer for privat skifte", range),
+    staleTime: STATISTICS_STALE_TIME,
+  });
+
 // Mirrors POST /api/estate/opendeclarations: the estates behind the backlog count, longest open
 // first. `to` is the moment they must have been open at; undefined means now. A POST with a body
 // (even an empty one) is what lets the server's audit log record which estates were shown.
