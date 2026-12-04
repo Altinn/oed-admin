@@ -5,6 +5,8 @@ import {
   type PrivateProbateCounts,
   type PrivateProbateMonth,
 } from "../../queries/statisticsQueries";
+import { SERIES_COLORS } from "../charts/chartUtils";
+import { MultiLineChart } from "../charts/statCharts";
 import { DateRangePicker, Panel, QueryState, Tile, Tiles } from "../statistics/panels";
 import {
   MUTED,
@@ -34,6 +36,20 @@ function Summary({ total }: { total: PrivateProbateCounts }) {
   );
 }
 
+function MonthsChart({ months }: { months: PrivateProbateMonth[] }) {
+  return (
+    <MultiLineChart
+      labels={months.map((month) => formatMonth(month.month))}
+      series={[
+        { name: "Bo", values: months.map((month) => month.estates), color: SERIES_COLORS[0] },
+        { name: "Innsendt skifteerklæring", values: months.map((month) => month.submitted), color: SERIES_COLORS[1] },
+      ]}
+      formatValue={formatCount}
+      ariaLabel="Bo med privat skifte og bo med innsendt skifteerklæring per måned"
+    />
+  );
+}
+
 function Months({ months }: { months: PrivateProbateMonth[] }) {
   const provisional = new Set(months.slice(-PROVISIONAL_MONTHS).map((month) => month.month));
 
@@ -42,7 +58,8 @@ function Months({ months }: { months: PrivateProbateMonth[] }) {
       title="Per måned"
       subtitle="Bo med privat skifte etter måneden de ble opprettet. Andelene i parentes er av alle bo i måneden."
     >
-      <div style={{ overflowX: "auto" }}>
+      <MonthsChart months={months} />
+      <div style={{ overflowX: "auto", marginTop: "var(--ds-size-4)" }}>
         <Table data-size="sm" style={{ width: "100%" }}>
           <Table.Head>
             <Table.Row>
