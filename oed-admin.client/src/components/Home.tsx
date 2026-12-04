@@ -95,6 +95,9 @@ function Statistics() {
         <Tabs.Tab value="backlog">
           <HourglassIcon /> Åpne skifteerklæringer
         </Tabs.Tab>
+        <Tabs.Tab value="privateprobate">
+          <PersonGroupIcon /> Privat skifte via DD
+        </Tabs.Tab>
         <Tabs.Tab value="completion">
           <CheckmarkCircleIcon /> Fullført
         </Tabs.Tab>
@@ -110,12 +113,12 @@ function Statistics() {
         <Tabs.Tab value="outcomes">
           <PieChartIcon /> Utfall
         </Tabs.Tab>
-        <Tabs.Tab value="privateprobate">
-          <PersonGroupIcon /> Privat skifte via DD
-        </Tabs.Tab>
       </Tabs.List>
       <Tabs.Panel value="backlog">
         {tabs.isVisited("backlog") && <EstateBacklog />}
+      </Tabs.Panel>
+      <Tabs.Panel value="privateprobate">
+        {tabs.isVisited("privateprobate") && <PrivateProbateDeclarations />}
       </Tabs.Panel>
       <Tabs.Panel value="completion">
         {tabs.isVisited("completion") && <EstateCompletion />}
@@ -131,9 +134,6 @@ function Statistics() {
       </Tabs.Panel>
       <Tabs.Panel value="outcomes">
         {tabs.isVisited("outcomes") && <EstateOutcomes />}
-      </Tabs.Panel>
-      <Tabs.Panel value="privateprobate">
-        {tabs.isVisited("privateprobate") && <PrivateProbateDeclarations />}
       </Tabs.Panel>
     </Tabs>
   );
