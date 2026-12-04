@@ -266,12 +266,10 @@ export const useEstateOutcomesQuery = (range: DayRange) =>
     staleTime: STATISTICS_STALE_TIME,
   });
 
-// Mirrors GET /api/statistics/privateprobatedeclarations. Estates with a PRIVAT_SKIFTE* result,
-// those of them with an estate_model row, and those where an heir submitted through
-// dd-private-probate. Per UTC month created, oldest first.
+// Mirrors GET /api/statistics/privateprobatedeclarations. Estates with a PRIVAT_SKIFTE* result and
+// those where an heir submitted through dd-private-probate. Per UTC month created, oldest first.
 export interface PrivateProbateCounts {
   estates: number;
-  withModel: number;
   submitted: number;
 }
 

@@ -62,8 +62,8 @@ public class GetPrivateProbateDeclarationsTests(PostgresFixture fixture)
 
         var response = (await Get(year)).Value!;
 
-        Assert.Equal(new PrivateProbateCountsDto(Estates: 4, WithModel: 3, Submitted: 1), response.Total);
-        Assert.Equal([new PrivateProbateMonthDto($"{year}-10", 4, 3, 1)], response.Months);
+        Assert.Equal(new PrivateProbateCountsDto(Estates: 4, Submitted: 1), response.Total);
+        Assert.Equal([new PrivateProbateMonthDto($"{year}-10", 4, 1)], response.Months);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class GetPrivateProbateDeclarationsTests(PostgresFixture fixture)
 
         var response = (await Get(year)).Value!;
 
-        Assert.Equal(new PrivateProbateCountsDto(1, 1, 1), response.Total);
+        Assert.Equal(new PrivateProbateCountsDto(1, 1), response.Total);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class GetPrivateProbateDeclarationsTests(PostgresFixture fixture)
         var response = (await Get(year)).Value!;
 
         Assert.Equal(
-            [new PrivateProbateMonthDto($"{year}-01", 1, 1, 1), new PrivateProbateMonthDto($"{year}-02", 1, 0, 0)],
+            [new PrivateProbateMonthDto($"{year}-01", 1, 1), new PrivateProbateMonthDto($"{year}-02", 1, 0)],
             response.Months);
     }
 

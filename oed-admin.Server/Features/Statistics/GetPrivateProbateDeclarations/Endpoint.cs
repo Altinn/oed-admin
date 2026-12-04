@@ -14,8 +14,7 @@ namespace oed_admin.Server.Features.Statistics.GetPrivateProbateDeclarations;
 /// the query is raw SQL. It only reads.</para>
 /// <para>Estates without an <c>estate_model</c> row still have their OED_M in Storage. Reading Storage per estate is
 /// too expensive for a statistic, so those estates are counted in <see cref="PrivateProbateCountsDto.Estates"/> but
-/// cannot be in <see cref="PrivateProbateCountsDto.Submitted"/>; <see cref="PrivateProbateCountsDto.WithModel"/> says
-/// how many could be.</para>
+/// cannot be in <see cref="PrivateProbateCountsDto.Submitted"/>.</para>
 /// </remarks>
 public static class Endpoint
 {
@@ -34,7 +33,6 @@ public static class Endpoint
         var months = await dbContext.Database.SqlQuery<MonthRow>($"""
             SELECT to_char(e.created AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
                    count(*)::int AS estates,
-                   count(m.estate_id)::int AS with_model,
                    count(*) FILTER (WHERE EXISTS (
                        SELECT 1
                        FROM jsonb_array_elements(coalesce(m.model -> 'chosenProbateTypes', '[]'::jsonb)) AS c
@@ -52,13 +50,12 @@ public static class Endpoint
 
         var total = new PrivateProbateCountsDto(
             months.Sum(month => month.Estates),
-            months.Sum(month => month.WithModel),
             months.Sum(month => month.Submitted));
 
         return TypedResults.Ok(new Response(
             total,
-            months.Select(month => new PrivateProbateMonthDto(month.Month, month.Estates, month.WithModel, month.Submitted)).ToList()));
+            months.Select(month => new PrivateProbateMonthDto(month.Month, month.Estates, month.Submitted)).ToList()));
     }
 
-    private sealed record MonthRow(string Month, int Estates, int WithModel, int Submitted);
+    private sealed record MonthRow(string Month, int Estates, int Submitted);
 }

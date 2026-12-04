@@ -25,21 +25,10 @@ const share = (count: number, of: number) => formatPercent(of === 0 ? 0 : (100 *
 function Summary({ total }: { total: PrivateProbateCounts }) {
   return (
     <Tiles>
-      <Tile label="Bo med privat skifte" value={formatCount(total.estates)} />
       <Tile
-        label="Sendt via dd-private-probate"
-        value={formatCount(total.submitted)}
-        note={`${share(total.submitted, total.estates)} av alle bo med privat skifte`}
-      />
-      <Tile
-        label="Med OED_M i databasen"
-        value={formatCount(total.withModel)}
-        note={`${share(total.withModel, total.estates)} av boene`}
-      />
-      <Tile
-        label="Andel av bo med OED_M i databasen"
-        value={share(total.submitted, total.withModel)}
-        note="Sendt via dd-private-probate"
+        label="Andel med innsendt skifteerklæring"
+        value={share(total.submitted, total.estates)}
+        note={`${formatCount(total.submitted)} av ${formatCount(total.estates)} bo med privat skifte`}
       />
     </Tiles>
   );
@@ -59,8 +48,7 @@ function Months({ months }: { months: PrivateProbateMonth[] }) {
             <Table.Row>
               <Table.HeaderCell>Måned (UTC)</Table.HeaderCell>
               <Table.HeaderCell style={{ textAlign: "right" }}>Bo</Table.HeaderCell>
-              <Table.HeaderCell style={{ textAlign: "right" }}>Med OED_M i databasen</Table.HeaderCell>
-              <Table.HeaderCell style={{ textAlign: "right" }}>Sendt via dd-private-probate</Table.HeaderCell>
+              <Table.HeaderCell style={{ textAlign: "right" }}>Innsendt skifteerklæring</Table.HeaderCell>
             </Table.Row>
           </Table.Head>
           <Table.Body>
@@ -75,10 +63,6 @@ function Months({ months }: { months: PrivateProbateMonth[] }) {
                   )}
                 </Table.Cell>
                 <Table.Cell style={numCellStyle}>{formatCount(month.estates)}</Table.Cell>
-                <Table.Cell style={{ ...numCellStyle, whiteSpace: "nowrap" }}>
-                  {formatCount(month.withModel)}{" "}
-                  <span style={{ color: MUTED }}>({share(month.withModel, month.estates)})</span>
-                </Table.Cell>
                 <Table.Cell style={{ ...numCellStyle, whiteSpace: "nowrap" }}>
                   {formatCount(month.submitted)}{" "}
                   <span style={{ color: MUTED }}>({share(month.submitted, month.estates)})</span>
