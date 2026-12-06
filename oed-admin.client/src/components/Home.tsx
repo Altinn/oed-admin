@@ -51,7 +51,7 @@ function TaskQueue() {
         <section id="dead-letter-queue">
           <Heading
             level={2}
-            data-size="sm"
+            data-size="md"
             style={{ paddingBottom: "var(--ds-size-2)" }}
           >
             Dead Letter Queue
@@ -68,7 +68,7 @@ function TaskQueue() {
         <section id="retrying-tasks">
           <Heading
             level={2}
-            data-size="sm"
+            data-size="md"
             style={{ paddingBottom: "var(--ds-size-2)" }}
           >
             Retrying

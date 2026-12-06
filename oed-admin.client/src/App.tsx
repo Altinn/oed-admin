@@ -72,24 +72,17 @@ export default function App() {
   const Layout = () => {
     return (
       <AuthenticatedTemplate>
-        <header className="header">
+        <header className="header" data-size="sm">
           <div className="flex-col">
-            <Heading level={1} data-size="md">
+            <Heading level={1}>
               DD Admin
             </Heading>
-            <Switch
-              label="Mørk modus"
-              position="end"
-              checked={darkMode}
-              onChange={handleChange}
-              id="dark-mode"
-            />
           </div>
           <EnvironmentInformation
             environment={import.meta.env.VITE_ENVIRONMENT}
           />
           <Dropdown.TriggerContext>
-            <Dropdown.Trigger variant="tertiary">
+            <Dropdown.Trigger variant="tertiary" style={{ padding: "var(--ds-size-1)" }}>
               <Avatar
                 data-size="sm"
                 data-color="neutral"
@@ -99,6 +92,15 @@ export default function App() {
             <Dropdown>
               <Dropdown.Heading>{account?.name}</Dropdown.Heading>
               <Dropdown.List>
+                <Dropdown.Item style={{ padding: "var(--ds-size-2) var(--ds-size-4)" }}>
+                  <Switch
+                    label="Mørk modus"
+                    position="end"
+                    checked={darkMode}
+                    onChange={handleChange}
+                    id="dark-mode"
+                  />
+                </Dropdown.Item>
                 <Dropdown.Item>
                   <Dropdown.Button onClick={logoutUser}>
                     <DoorOpenIcon />

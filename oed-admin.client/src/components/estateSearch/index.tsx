@@ -185,7 +185,7 @@ export default function EstateSearch() {
 
   return (
     <>
-      <Heading level={2} data-size="xl">
+      <Heading level={2} data-size="lg">
         Søk etter dødsbo
       </Heading>
 

@@ -69,7 +69,7 @@ const RestrictedSearch = () => {
 
   return (
     <div style={{ width: "100%", maxWidth: "600px", margin: "auto" }}>
-      <Heading level={1} data-size="xl" style={{ paddingBottom: 'var(--ds-size-3)' }}>
+      <Heading level={1} data-size="lg" style={{ paddingBottom: 'var(--ds-size-3)' }}>
         Søk etter dødsbo
       </Heading>
 

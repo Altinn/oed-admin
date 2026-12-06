@@ -33,7 +33,7 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-size-10);
-  padding: var(--ds-size-5) var(--ds-size-10);
+  padding: var(--ds-size-2) var(--ds-size-5);
   background-color: var(--ds-color-neutral-background-tinted);
   .username {
     display: flex;
@@ -69,7 +69,7 @@ textarea {
   margin: 0 auto;
   flex-direction: column;
   gap: var(--ds-size-10);
-  padding: var(--ds-size-10);
+  padding: var(--ds-size-5);
 
   .card-grid {
     width: 100%;
