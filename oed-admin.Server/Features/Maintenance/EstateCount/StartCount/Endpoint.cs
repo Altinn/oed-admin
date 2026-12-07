@@ -6,7 +6,7 @@ using oed_admin.Server.Infrastructure.EstateCount;
 namespace oed_admin.Server.Features.Maintenance.EstateCount.StartCount;
 
 /// <param name="CaseStatuses">Empty or null means no filter. "NONE" selects estates without a case status.</param>
-/// <param name="GroupByHeirRoles">Group by heir role. Reads every selected estate from Storage; off, no Storage lookups.</param>
+/// <param name="GroupByHeirRoles">Group by heir role. Reads every selected estate's OED_M row; off, no model reads.</param>
 public record Request(
     DateOnly? CreatedFrom,
     DateOnly? CreatedTo,

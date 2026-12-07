@@ -78,9 +78,9 @@ Auth is Entra ID JWT bearer end to end: MSAL in the browser (`src/msal.ts`), val
 
 ### Reading OED_M
 
-An estate's OED_M is moving out of Storage into `oed.estate_model` (Altinn/oed#1884). Read it only through `IOedModelSource` (`Infrastructure/OedModel/`): the row when the estate has one, Storage only when it has none. Once a row exists, the Storage `oed` element is a frozen copy, so never read it directly. `EstateModel` is read-only (`OedDbContext.SaveChanges` throws on any change to it; `ExecuteUpdate`/raw SQL bypass that, so don't), and nothing here writes the `oed` element.
+An estate's OED_M lives only in `oed.estate_model` (Altinn/oed#1907). Read it only through `IOedModelSource` (`Infrastructure/OedModel/`), which reads the row and nothing else: an estate with no row, or a row of another party, has no model (`OedModelMissing.NoRow`/`PartyMismatch`). Never read the Storage `oed` element: where one is left, it is a frozen copy from before the migration, and `GetInstanceData` refuses to serve it for an estate with a row. `EstateModel` is read-only (`OedDbContext.SaveChanges` throws on any change to it; `ExecuteUpdate`/raw SQL bypass that, so don't), and nothing here writes the `oed` element.
 
-The migration itself is driven only through oed's admin endpoints (Altinn/oed#1923): `IOedSystemAdminClient` phase, copy and sweep/verify run methods (Altinn/oed#1902), exposed under `/api/maintenance/oedmodel` (admin only) and the «OED_M-migrering» page. The run items endpoint matches each item's instance to `estate.instance_id` read-only, for a link to the estate view. These endpoints answer 200 with oed's own status in the body, never retry, and append the signed-in user (name and Entra oid) to the phase reason, because oed records only oed-admin's `client_id`. The contract tests use copies of oed's snapshots in `oed-admin.Server.Tests/TestData/OedModelAdmin/`. oed has no endpoint listing runs, so the page opens one by id: the run shown is the page's `?runId=` (Altinn/oed#1940), which «Åpne kjøring», «Vis rapporten» and a continued run's link all set.
+The migration's admin page, its `/api/maintenance/oedmodel` endpoints and the `IOedSystemAdminClient` phase, copy, orphan and run methods were removed with oed's endpoints in Altinn/oed#1907. `IOedSystemAdminClient` still serves the declaration-PDF migration.
 
 ### Data migration
 

@@ -5,7 +5,7 @@ namespace oed_admin.Server.Infrastructure.EstateCount;
 /// inclusive.
 /// </summary>
 /// <param name="GroupByHeirRoles">
-/// Read every estate's OED_M form data from Storage and group the result by heir role. Off, the
+/// Read every estate's OED_M from its oed.estate_model row and group the result by heir role. Off, the
 /// count is answered by the database alone.
 /// </param>
 public record EstateCountFilters(

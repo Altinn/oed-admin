@@ -28,7 +28,6 @@ public class EstateGetInstanceTests(PostgresFixture fixture)
         var response = await Get(estateId);
 
         Assert.Contains("FROM-ROW", response.Model);
-        Assert.Null(response.InstanceData);
         Assert.NotNull(response.Instance);
         Assert.Equal(0, _storage.GetInstanceDataCalls);
     }
@@ -50,21 +49,20 @@ public class EstateGetInstanceTests(PostgresFixture fixture)
         var response = await Get(estateId);
 
         Assert.Null(response.Model);
-        Assert.Null(response.InstanceData);
         Assert.Equal(0, _storage.GetInstanceDataCalls);
     }
 
+    // The oed element left in Storage is a frozen copy from before the migration (Altinn/oed#1907): never shown.
     [Fact]
-    public async Task Get_EstateWithoutRow_ReturnsOedElementNotFirstElement()
+    public async Task Get_EstateWithoutRow_ReturnsNoModelAndNoStorageData()
     {
         var estateId = await fixture.InsertEstate(_instanceGuid, PartyId);
-        var instance = _storage.AddInstance(PartyId, _instanceGuid,
-            ("dataTypeChecklists", OedXml, null),
-            ("oed", OedXml, null));
+        _storage.AddInstance(PartyId, _instanceGuid, ("oed", OedXml, null));
 
         var response = await Get(estateId);
 
         Assert.Null(response.Model);
-        Assert.Equal($"<oed>{Guid.Parse(instance.Data[1].Id)}</oed>", response.InstanceData);
+        Assert.NotNull(response.Instance);
+        Assert.Equal(0, _storage.GetInstanceDataCalls);
     }
 }

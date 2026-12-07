@@ -9,40 +9,35 @@ namespace oed_admin.Server.Tests.EstateCount;
 [Collection(PostgresCollection.Name)]
 public class EstateCountCheckTests(PostgresFixture fixture)
 {
-    private readonly FakeAltinnClient _storage = new();
     private readonly Guid _instanceGuid = Guid.NewGuid();
     private const int PartyId = 50300;
 
     private async Task<EstateCountService.CheckResult> Check(int partyId = PartyId)
     {
         await using var dbContext = fixture.CreateDbContext();
-        var source = new OedModelSource(dbContext, _storage, NullLogger<OedModelSource>.Instance);
+        var source = new OedModelSource(dbContext, NullLogger<OedModelSource>.Instance);
         var row = new EstateCountService.EstateRow(Guid.NewGuid(), "CASE-1", $"{partyId}/{_instanceGuid}", DateTimeOffset.UtcNow);
         return await EstateCountService.CheckEstate(source, row, CancellationToken.None);
     }
 
     [Fact]
-    public async Task CheckEstate_WithRow_RolesFromRowWithoutStorage()
+    public async Task CheckEstate_WithRow_RolesFromRow()
     {
         await fixture.InsertEstateWithModel(_instanceGuid, PartyId,
             Json(Model("ROW", Heir("barn", "1980-01-01"), Heir("testamentsarving", "1981-01-01"))));
-        _storage.AddInstance(PartyId, _instanceGuid, ("oed", OedXml, Model("STORAGE", Heir("ektefelle", "1950-01-01"))));
 
         var result = await Check();
 
         Assert.Null(result.FailureReason);
         Assert.Equal(["barn", "testamentsarving"], result.HeirRoles);
-        Assert.Equal(0, _storage.GetInstanceCalls);
     }
 
     [Fact]
-    public async Task CheckEstate_WithoutRow_RolesFromStorage()
+    public async Task CheckEstate_WithoutRow_IsNoModelRow()
     {
-        _storage.AddInstance(PartyId, _instanceGuid, ("oed", OedXml, Model("STORAGE", Heir("ektefelle", "1950-01-01"))));
-
         var result = await Check();
 
-        Assert.Equal(["ektefelle"], result.HeirRoles);
+        Assert.Equal("NoModelRow", result.FailureReason);
     }
 
     [Fact]
@@ -53,7 +48,6 @@ public class EstateCountCheckTests(PostgresFixture fixture)
         var result = await Check();
 
         Assert.Equal("InvalidData", result.FailureReason);
-        Assert.Equal(0, _storage.GetInstanceCalls);
     }
 
     [Fact]
@@ -112,6 +106,5 @@ public class EstateCountCheckTests(PostgresFixture fixture)
 
         Assert.Equal("NoOedInstance", result.FailureReason);
         Assert.Equal("PartyMismatch", result.Detail);
-        Assert.Equal(0, _storage.GetInstanceCalls);
     }
 }

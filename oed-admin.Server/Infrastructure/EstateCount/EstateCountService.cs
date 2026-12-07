@@ -13,8 +13,8 @@ namespace oed_admin.Server.Infrastructure.EstateCount;
 /// <summary>
 /// Counts the estates matching a set of filters. Created date and case status are answered by
 /// the oed database; heir roles only exist in OED_M, so the model is only read when the count is
-/// grouped by heir role. It is read through <see cref="IOedModelSource"/>: from the estate's
-/// oed.estate_model row when it has one, from Storage otherwise.
+/// grouped by heir role. It is read through <see cref="IOedModelSource"/>, from the estate's
+/// oed.estate_model row.
 /// </summary>
 public class EstateCountService(
     IServiceScopeFactory scopeFactory,
@@ -271,14 +271,14 @@ public class EstateCountService(
         }
         catch (OedModelUnreadableException ex)
         {
-            // The row's JSON or the Storage XML. A row is still the estate's only truth, so no Storage fallback.
+            // The row's JSON. The row is the estate's only truth, so no Storage fallback.
             return CheckResult.Failure("InvalidData", ex.Message);
         }
 
         return result switch
         {
             { Model: { } model } => CheckResult.Match(ReadHeirRoles(model)),
-            { Missing: OedModelMissing.NoDataElement } => CheckResult.Failure("NoDataElement", null),
+            { Missing: OedModelMissing.NoRow } => CheckResult.Failure("NoModelRow", null),
             { Missing: OedModelMissing.PartyMismatch } => CheckResult.Failure("NoOedInstance", "PartyMismatch"),
             _ => CheckResult.Failure("NoOedInstance", null),
         };

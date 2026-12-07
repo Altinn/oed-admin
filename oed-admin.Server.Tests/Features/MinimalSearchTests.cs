@@ -9,7 +9,6 @@ namespace oed_admin.Server.Tests.Features;
 [Collection(PostgresCollection.Name)]
 public class MinimalSearchTests(PostgresFixture fixture)
 {
-    private readonly FakeAltinnClient _storage = new();
     // A nin per test, so tests sharing the database don't see each other's estates.
     private readonly string _nin = Random.Shared.NextInt64(10_000_000_000, 99_999_999_999).ToString();
     private const int PartyId = 50200;
@@ -17,7 +16,7 @@ public class MinimalSearchTests(PostgresFixture fixture)
     private async Task<Response> Search()
     {
         await using var dbContext = fixture.CreateDbContext();
-        var source = new OedModelSource(dbContext, _storage, NullLogger<OedModelSource>.Instance);
+        var source = new OedModelSource(dbContext, NullLogger<OedModelSource>.Instance);
         var result = await Endpoint.Post(new Request(_nin), dbContext, source);
         return Assert.IsType<Ok<Response>>(result).Value;
     }
@@ -29,26 +28,21 @@ public class MinimalSearchTests(PostgresFixture fixture)
         await fixture.InsertEstateWithModel(instanceGuid, PartyId,
             Json(Model("ROW", Heir("barn", "1980-02-03"), Heir("barn", "1990-01-01", courtRole: null))),
             deceasedNin: _nin);
-        _storage.AddInstance(PartyId, instanceGuid, ("oed", OedXml, Model("STORAGE", Heir("barn", "1111-11-11"))));
 
         var response = await Search();
 
         Assert.Equal([new MinimalPerson("1980-02-03")], response.Estate.Heirs);
-        Assert.Equal(0, _storage.GetInstanceCalls);
     }
 
     [Fact]
-    public async Task Post_EstateWithoutRow_HeirsComeFromStorageOedElement()
+    public async Task Post_EstateWithoutRow_FindsNoEstate()
     {
         var instanceGuid = Guid.NewGuid();
         await fixture.InsertEstate(instanceGuid, PartyId, deceasedNin: _nin);
-        _storage.AddInstance(PartyId, instanceGuid,
-            ("dataTypeChecklists", OedXml, null),
-            ("oed", OedXml, Model("STORAGE", Heir("barn", "1975-05-06"))));
 
         var response = await Search();
 
-        Assert.Equal([new MinimalPerson("1975-05-06")], response.Estate.Heirs);
+        Assert.Null(response.Estate);
     }
 
     [Fact]

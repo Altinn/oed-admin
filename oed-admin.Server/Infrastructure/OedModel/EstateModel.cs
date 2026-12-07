@@ -22,8 +22,8 @@ public static class EstateModelTable
 }
 
 /// <summary>
-/// One estate's OED_M, moved out of Storage into <c>oed.estate_model</c> (Altinn/oed#1884). Once an estate has a
-/// row, the row is its only truth and the Storage element is a frozen copy.
+/// One estate's OED_M, moved out of Storage into <c>oed.estate_model</c> (Altinn/oed#1884), now its only home
+/// (Altinn/oed#1907). An <c>oed</c> element left in Storage is a frozen copy.
 /// </summary>
 /// <remarks>
 /// <para><b>Read-only.</b> The table is owned and written by the oed app. Never <c>Add</c>, <c>Update</c> or

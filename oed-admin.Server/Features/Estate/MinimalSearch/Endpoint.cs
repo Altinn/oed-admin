@@ -38,7 +38,6 @@ public static class Endpoint
         if (!Guid.TryParse(parts[1], out var instanceGuid))
             return TypedResults.Ok(new Response());
 
-        // Row first, Storage only for an estate without one (Altinn/oed#1903).
         var oedModel = await oedModelSource.Get(instanceOwnerPartyId, instanceGuid);
 
         if (oedModel.Model is not { } instanceData)

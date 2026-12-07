@@ -301,7 +301,7 @@ export default function EstateCount() {
     }
   };
 
-  // A grouped count reads Storage for every estate and blocks everyone else's counts, so it is
+  // A grouped count reads every estate's OED_M row and blocks everyone else's counts, so it is
   // confirmed first. The form data is held here while the dialog is open.
   const confirmDialogRef = React.useRef<HTMLDialogElement>(null);
   const pendingFormData = React.useRef<FormData | null>(null);
@@ -349,7 +349,7 @@ export default function EstateCount() {
       <Paragraph>
         Teller dødsbo som matcher filtrene, og viser saksnumrene. Opprettet-dato og saksstatus
         hentes fra databasen. Grupperes det etter arvingroller, hentes i tillegg skjemadataene til
-        hvert dødsbo fra Altinn Storage, og da kan tellingen ta opptil en halvtime. Det kan bare kjøre én
+        hvert dødsbo fra OED_M-tabellen i databasen, og da kan tellingen ta opptil en halvtime. Det kan bare kjøre én
         telling om gangen, og resultatet er synlig for alle administratorer.
       </Paragraph>
 
@@ -378,7 +378,7 @@ export default function EstateCount() {
           />
           <Switch
             label="Grupper etter arvingroller"
-            description="Henter skjemadataene til hvert dødsbo fra Altinn Storage. Kan ta opptil en halvtime."
+            description="Henter skjemadataene til hvert dødsbo fra OED_M-tabellen. Kan ta opptil en halvtime."
             checked={groupByHeirRoles}
             onChange={(event) => setGroupByHeirRoles(event.target.checked)}
           />
@@ -394,7 +394,7 @@ export default function EstateCount() {
           Telling med gruppering etter arvingroller
         </Heading>
         <Paragraph>
-          Skjemadataene til hvert dødsbo i utvalget hentes fra Altinn Storage, med to kall per
+          Skjemadataene til hvert dødsbo i utvalget hentes fra OED_M-tabellen i databasen, med én spørring per
           dødsbo. Det gjør tellingen tung:
         </Paragraph>
         <ul>
