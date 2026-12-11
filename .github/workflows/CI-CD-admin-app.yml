@@ -11,6 +11,9 @@ permissions:
 
 env:
   DOTNET_VERSION: "11.0.x" # Global environment variables
+  AZURE_TENANT_ID: "cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c"
+  TEST_SUBSCRIPTION_ID: "7b6f8f15-3a3e-43a2-b6ac-8eb6c06ad103"
+  PROD_SUBSCRIPTION_ID: "0f05e9d4-592b-491a-b9da-49a8b242d0c5"
 
 jobs:
   deploy-to-test:
@@ -18,6 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: test
+    # id-token for the OIDC login to Azure
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
       - name: Checkout Code
@@ -60,11 +67,17 @@ jobs:
           VITE_ENVIRONMENT: ${{ vars.VITE_ENVIRONMENT }}
           VITE_CLIENT_ID: ${{ vars.VITE_CLIENT_ID }}
 
+      - name: Log in to Azure (Test)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.TEST_SUBSCRIPTION_ID }}
+
       - name: Deploy to Azure App Service (Test)
         uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3
         with:
           app-name: "${{ vars.APP_SERVICE_NAME}}"
-          publish-profile: ${{ secrets.PUBLISH_PROFILE }}
           package: ./publish/
 
   deploy-to-prod:
@@ -73,6 +86,10 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
+    # id-token for the OIDC login to Azure
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
       - name: Await Manual Approval
@@ -114,9 +131,15 @@ jobs:
           VITE_ENVIRONMENT: ${{ vars.VITE_ENVIRONMENT }}
           VITE_CLIENT_ID: ${{ vars.VITE_CLIENT_ID }}
 
+      - name: Log in to Azure (Production)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.PROD_SUBSCRIPTION_ID }}
+
       - name: Deploy to Azure App Service Staging Slot
         uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3
         with:
           app-name: "${{ vars.APP_SERVICE_NAME}}"
-          publish-profile: ${{ secrets.PUBLISH_PROFILE }}
           package: ./publish/
