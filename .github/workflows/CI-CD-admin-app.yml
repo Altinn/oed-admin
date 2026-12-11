@@ -138,7 +138,7 @@ jobs:
           tenant-id: ${{ env.AZURE_TENANT_ID }}
           subscription-id: ${{ env.PROD_SUBSCRIPTION_ID }}
 
-      - name: Deploy to Azure App Service Staging Slot
+      - name: Deploy to Azure App Service (Production)
         uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3
         with:
           app-name: "${{ vars.APP_SERVICE_NAME}}"
