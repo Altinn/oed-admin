@@ -103,3 +103,7 @@ Checked in under `.claude/`:
 - **`security-reviewer`** subagent — audits a diff for missing authorization policies, personal-data exposure through `PoorMansMapper`, and endpoints the audit middleware cannot extract an estate id from.
 - **`sonar-preflight`** subagent — predicts SonarQube findings on a diff before the nightly gate does. Server C# only; the SPA is excluded from the scan.
 - Two `PostToolUse` hooks in `.claude/hooks/`: eslint on edited client sources, and a reminder when a new `Features/**/Endpoint.cs` is not yet registered. Both need Git Bash and Node on `PATH`.
+
+## Source control
+- Write the commit subject as a plain imperative sentence, with no Conventional Commits type (`fix:`, `chore(deps):`). Start it with the oed issue the commit belongs to, written `Altinn/oed#<number>`, when it is obvious which issue that is: `Altinn/oed#1956 Store declaration PDFs in blob storage`. A commit made by squashing a branch carries the same tag.
+- The issue is obvious when the branch name carries the number (`feature/1962-nuget-updates` gives `Altinn/oed#1962`), or when the user, the conversation or the PR names it. In every other case, ask which issue the commit belongs to, or whether there is one, before committing: a branch without a number (`main`), more than one candidate issue, or an issue guessed from the topic of the change.
