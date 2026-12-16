@@ -15,9 +15,10 @@ public class LogAuditLogger(ILogger<LogAuditLogger> logger) : IAuditLogger
             string.Join(",\n\t\t ", estateIds),
             logRecord.Request.TraceId,
             logRecord.Request.Path,
-            logRecord.Request.RequestPath,
-            logRecord.Request.QueryString,
-            logRecord.Request.Body,
+            // Values from the request are put on one line, so a client cannot forge log entries (cs/log-forging).
+            logRecord.Request.RequestPath.ReplaceLineEndings(" "),
+            logRecord.Request.QueryString.ReplaceLineEndings(" "),
+            logRecord.Request.Body.ReplaceLineEndings(" "),
             logRecord.Response.StatusCode);
 
         return Task.CompletedTask;
